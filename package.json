@@ -1,0 +1,60 @@
+{
+  "name": "electron-builder-github-release",
+  "version": "1.0.0",
+  "description": "Self-hosted update server for Electron apps published to GitHub Releases. Mirrors electron-builder artifacts, keeps a rolling history of past builds, and serves electron-updater with full Range / differential-update support.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "dev": "nodemon src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test .test-build/test/",
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('.test-build',{recursive:true,force:true})\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Artiesy/electron-builder-github-release.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Artiesy/electron-builder-github-release/issues"
+  },
+  "homepage": "https://github.com/Artiesy/electron-builder-github-release#readme",
+  "keywords": [
+    "electron",
+    "electron-builder",
+    "electron-updater",
+    "auto-update",
+    "github-releases",
+    "release-server",
+    "update-server",
+    "mirror",
+    "self-hosted",
+    "differential-update"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "js-yaml": "^4.1.0",
+    "range-parser": "^1.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.9.1",
+    "@types/range-parser": "^1.2.7",
+    "nodemon": "^3.1.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
+}

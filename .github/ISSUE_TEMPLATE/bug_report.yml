@@ -1,0 +1,48 @@
+name: Bug report
+description: Something is not working as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of GET /status
+      description: >
+        The single most useful thing for update problems — it shows the synced tag per
+        channel and, when a release has not gone live, exactly what is blocking it.
+      render: json
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server logs
+      description: Run with LOG_LEVEL=debug if you can.
+      render: shell
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: Channels, tag naming, retention settings. Redact tokens.
+      render: shell
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: v1.0.0 / commit sha / ghcr image tag
+    validations:
+      required: true
+
+  - type: input
+    id: client
+    attributes:
+      label: electron-updater version
+      placeholder: 6.3.9

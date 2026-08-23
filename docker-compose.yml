@@ -1,0 +1,22 @@
+services:
+  update-server:
+    build: .
+    # Or pull a prebuilt image instead of building:
+    # image: ghcr.io/artiesy/electron-builder-github-release:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      REPO_OWNER: ${REPO_OWNER:?set REPO_OWNER in .env}
+      REPO_NAME: ${REPO_NAME:?set REPO_NAME in .env}
+      # Only needed for private repos / a higher API rate limit:
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      REFRESH_TOKEN: ${REFRESH_TOKEN:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      RETAIN_FULL_RELEASES: ${RETAIN_FULL_RELEASES:-3}
+      RETAIN_METADATA_RELEASES: ${RETAIN_METADATA_RELEASES:-20}
+    volumes:
+      - releases:/data
+
+volumes:
+  releases:
