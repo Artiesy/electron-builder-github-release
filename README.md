@@ -114,10 +114,15 @@ Set a `generic` publish provider pointing at this server and the channel you wan
 Keep publishing to GitHub as usual (`electron-builder --publish always`). The mirror
 picks new releases up on its next poll, or instantly via the webhook below.
 
-Two things `electron-updater` needs that are on your side, not the server's: macOS
-requires the **`zip` target** (`latest-mac.yml` cannot be produced without it) and a
-**signed** app, and Windows requires the **NSIS** target (Squirrel.Windows is not
-supported).
+Nothing about your build config has to change. On Windows the default `nsis` target —
+the one that produces your `…-setup.exe` — is what `electron-updater` supports; only the
+long-deprecated `squirrel.windows` target is not. If you use `nsis-web` instead, its
+`.7z` payload is referenced from `packages:` rather than `files:` in `latest.yml`, and
+this server treats it as a required artifact like any other.
+
+The one platform that does need attention is macOS: `latest-mac.yml` cannot be produced
+without the **`zip` target**, and the app must be **signed** for auto-update to work at
+all. Both are on your side, not the server's.
 
 ## Instant updates: the release webhook
 
