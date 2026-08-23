@@ -300,7 +300,8 @@ test('the index identifies the service from its own package.json', async () => {
     assert.equal(res.status, 200)
     const body = (await res.json()) as { service: string; channels: string[] }
     // Not hardcoded: a fork keeps its own name here.
-    assert.equal(body.service, require('../package.json').name)
+    const own = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as { name: string }
+    assert.equal(body.service, own.name)
     assert.deepEqual(body.channels, ['stable'])
 })
 
