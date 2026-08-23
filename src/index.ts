@@ -1,5 +1,6 @@
 import { config } from './config'
 import { log } from './logger'
+import { pkg } from './pkg'
 import { createApp } from './routes'
 import { initStores, syncAll } from './updater'
 
@@ -13,7 +14,7 @@ async function main(): Promise<void> {
 
     const app = createApp()
     const server = app.listen(config.port, config.host, () => {
-        log.info(`electron-builder-github-release listening on http://${config.host}:${config.port}`)
+        log.info(`${pkg.name} ${pkg.version} listening on http://${config.host}:${config.port}`)
         log.info(`mirroring ${config.repoOwner}/${config.repoName}, channels: ${config.channels.map(c => c.name).join(', ')}`)
         log.info(`cache: ${config.releasesDir} (retention: ${describeRetention()})`)
     })

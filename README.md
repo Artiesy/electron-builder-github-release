@@ -173,7 +173,7 @@ the artifacts on GitHub are never touched.
 | `GET /download/:os/:channel/latest` | Latest installer for an OS (`win32`/`darwin`/`linux`). Handy for a website's Download button. |
 | `GET`/`POST` `/refresh?token=…` | Force a re-sync (needs `REFRESH_TOKEN`). `202`, syncs in the background. `&force=1` also re-downloads the current release. |
 | `POST /webhook/github` | Signed GitHub release webhook (needs `GITHUB_WEBHOOK_SECRET`). |
-| `GET /healthz` | Liveness — `200 ok` while the process is up, regardless of GitHub. |
+| `GET /health` | Liveness — `200 {"status":"ok"}` while the process is up, regardless of GitHub. Also served at `/healthz`, so a healthcheck configured with either spelling works. |
 | `GET /status` | Readiness + diagnostics (JSON): per channel the live tag, version, history, last sync, last error, and `pending` — why a newer release has not gone live. `503` until a channel has something to serve. |
 
 ## Configuration

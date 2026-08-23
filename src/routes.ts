@@ -10,8 +10,12 @@ import { sendBuffer, sendFileWithRanges, sendSmallFile } from './fileServer'
 import { getStatus, getStore, resetSyncState, syncAll } from './updater'
 import { isSafeFilename } from './paths'
 import { couldBeUpdateInfo, withStagingPercentage } from './metadata'
+import { pkg } from './pkg'
 
 const YAML_CONTENT_TYPE = 'text/yaml; charset=utf-8'
+
+/** Liveness is served under both common spellings — see the route below. */
+const HEALTH_PATHS = ['/health', '/healthz']
 
 // Update metadata is the one mutable file in a release: it must be revalidated on every
 // check or clients keep seeing the old version through a CDN or corporate proxy.
@@ -107,7 +111,7 @@ export function createApp(): Express {
     app.set('strict routing', false)
 
     app.use((req, res, next) => {
-        if (req.path === '/healthz') return next()
+        if (HEALTH_PATHS.includes(req.path)) return next()
         const startedAt = Date.now()
         res.on('finish', () => {
             log.info(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - startedAt}ms)`)
@@ -117,19 +121,24 @@ export function createApp(): Express {
 
     app.get('/', (_req: Request, res: Response) => {
         res.json({
-            service: 'electron-builder-github-release',
+            service: pkg.name,
+            version: pkg.version,
             repo: `${config.repoOwner}/${config.repoName}`,
             channels: config.channels.map(c => c.name),
-            endpoints: ['/:channel/:file', '/:channel/:tag/:file', '/download/:os/:channel/latest', '/status', '/healthz'],
+            endpoints: ['/:channel/:file', '/:channel/:tag/:file', '/download/:os/:channel/latest', '/status', '/health'],
         })
     })
 
     // Liveness — 200 while the process is up. Says nothing about sync state, so a
     // GitHub outage cannot make an orchestrator kill a server that is happily serving
-    // its cached releases.
-    app.get('/healthz', (_req: Request, res: Response) => {
-        res.status(200).send('ok')
-    })
+    // its cached releases. Both spellings are served because orchestrators disagree
+    // about which one is canonical, and a healthcheck pointed at the wrong one fails
+    // closed: the container is killed while it is working perfectly.
+    for (const healthPath of HEALTH_PATHS) {
+        app.get(healthPath, (_req: Request, res: Response) => {
+            res.status(200).json({ status: 'ok' })
+        })
+    }
 
     // Readiness and diagnostics. The first place to look when a release is on GitHub but
     // clients get File not found: `pending` says exactly why the newest release has not

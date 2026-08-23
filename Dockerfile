@@ -40,10 +40,10 @@ USER node
 
 EXPOSE 3000
 
-# Liveness only: /healthz stays 200 even while GitHub is unreachable, so an upstream
+# Liveness only: /health stays 200 even while GitHub is unreachable, so an upstream
 # outage cannot get a container killed while it is happily serving its cache.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:${PORT}/healthz > /dev/null || exit 1
+    CMD wget -qO- http://127.0.0.1:${PORT}/health > /dev/null || exit 1
 
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "dist/index.js"]

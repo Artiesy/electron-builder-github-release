@@ -287,6 +287,23 @@ test('the webhook endpoint is disabled without a secret', async () => {
     assert.equal(res.status, 404)
 })
 
+test('liveness answers under both spellings', async () => {
+    for (const healthPath of ['/health', '/healthz']) {
+        const res = await fetch(`${origin}${healthPath}`)
+        assert.equal(res.status, 200, healthPath)
+        assert.deepEqual(await res.json(), { status: 'ok' })
+    }
+})
+
+test('the index identifies the service from its own package.json', async () => {
+    const res = await fetch(`${origin}/`)
+    assert.equal(res.status, 200)
+    const body = (await res.json()) as { service: string; channels: string[] }
+    // Not hardcoded: a fork keeps its own name here.
+    assert.equal(body.service, require('../package.json').name)
+    assert.deepEqual(body.channels, ['stable'])
+})
+
 test('status reports the served release and its history', async () => {
     const res = await fetch(`${origin}/status`)
     assert.equal(res.status, 200)
