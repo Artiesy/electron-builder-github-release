@@ -1,6 +1,7 @@
 import axios from 'axios'
 import path from 'path'
 import fs from 'fs'
+import type { Socket } from 'net'
 import { pipeline } from 'stream/promises'
 import { config } from './config'
 import { log } from './logger'
@@ -182,12 +183,23 @@ async function downloadAsset(assetUrl: string, localPath: string): Promise<void>
             // so a socket stuck mid-body (no data, no error, no FIN) would make pipeline
             // hang forever — holding the channel lock and wedging auto-update until the
             // process restarts. Abort such a download ourselves.
-            const socket = response.data.socket
+            const socket: Socket | undefined = response.data.socket
+            const onIdle = (): void => controller.abort()
             if (socket) {
                 socket.setTimeout(idleTimeoutMs)
-                socket.once('timeout', () => controller.abort())
+                socket.once('timeout', onIdle)
             }
-            await pipeline(response.data, fs.createWriteStream(tmpPath))
+            try {
+                await pipeline(response.data, fs.createWriteStream(tmpPath))
+            } finally {
+                // Keep-alive hands the same socket to the next asset, and a 'once'
+                // listener that never fires is never removed: without this the listeners
+                // pile up on one socket until Node warns about a leak.
+                if (socket) {
+                    socket.removeListener('timeout', onIdle)
+                    socket.setTimeout(0)
+                }
+            }
             fs.renameSync(tmpPath, localPath)
             return
         } catch (e) {
