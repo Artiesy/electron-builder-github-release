@@ -39,12 +39,12 @@
   "dependencies": {
     "axios": "^1.7.7",
     "dotenv": "^16.4.5",
-    "express": "^4.21.1",
+    "express": "^5.2.1",
     "js-yaml": "^4.1.0",
     "range-parser": "^1.2.1"
   },
   "devDependencies": {
-    "@types/express": "^4.17.17",
+    "@types/express": "^5.0.6",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.9.1",
     "@types/range-parser": "^1.2.7",
