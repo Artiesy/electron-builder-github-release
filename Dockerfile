@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ---------- builder ----------
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 # Manifests first — the npm ci layer stays cached while package*.json is unchanged.
@@ -17,7 +17,7 @@ RUN npm prune --omit=dev
 
 
 # ---------- runner ----------
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
